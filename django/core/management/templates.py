@@ -112,6 +112,8 @@ class TemplateCommand(BaseCommand):
                     os.makedirs(top_dir)
                 except OSError as e:
                     raise CommandError(e)
+            elif not os.path.isdir(top_dir):
+                raise CommandError("'%s' is not a directory." % top_dir)
 
         # Find formatters, which are external executables, before input
         # from the templates can sneak into the path.

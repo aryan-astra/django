@@ -15,6 +15,7 @@ import sys
 import tempfile
 import unittest
 from io import StringIO
+from pathlib import Path
 from unittest import mock
 
 from user_commands.utils import AssertFormatterFailureCaughtContext
@@ -2956,6 +2957,14 @@ class StartProject(LiveServerTestCase, AdminScriptTestCase):
             content = fp.read()
             self.assertIn("<&>", content)
 
+    def test_destination_is_file(self):
+        target = Path(self.test_dir, "destination")
+        target.write_bytes(b"keep me")
+        out, err = self.run_django_admin(["startproject", "testproject", "destination"])
+        self.assertNoOutput(out)
+        self.assertEqual(err, f"CommandError: '{target}' is not a directory.\n")
+        self.assertEqual(target.read_bytes(), b"keep me")
+
     def test_custom_project_destination_missing(self):
         """
         Create the directory when the provided destination directory doesn't
@@ -3201,6 +3210,14 @@ class StartApp(AdminScriptTestCase):
             content = f.read()
             self.assertIn("class NewAppConfig(AppConfig)", content)
             self.assertInAfterFormatting("name = 'new_app'", content)
+
+    def test_destination_is_file(self):
+        target = Path(self.test_dir, "destination")
+        target.write_bytes(b"keep me")
+        out, err = self.run_django_admin(["startapp", "my_app", "destination"])
+        self.assertNoOutput(out)
+        self.assertEqual(err, f"CommandError: '{target}' is not a directory.\n")
+        self.assertEqual(target.read_bytes(), b"keep me")
 
     def test_creates_directory_when_custom_app_destination_missing(self):
         args = [
